@@ -4,6 +4,7 @@ stages:
   - install
   - lint
   - test
+  - report
 
 cache:
   paths:
@@ -12,6 +13,7 @@ cache:
 install_dependencies:
   stage: install
   script:
+    - echo "Instalando dependências..."
     - npm install
   artifacts:
     paths:
@@ -20,14 +22,37 @@ install_dependencies:
 lint_code:
   stage: lint
   script:
+    - echo "Executando lint (ignorado em caso de falha)..."
     - npx eslint . || true
   allow_failure: true
 
 validate_project:
   stage: test
   script:
-    - echo "Executando validação do projeto (sem Appium, pois GitLab público não suporta emulador Android)"
+    - echo "Os testes MOBILE não serão executados no GitLab público."
+    - echo "Apenas validando projeto e configuração WebdriverIO/Appium..."
     - node -v
     - npm -v
     - npx wdio config --help
-  tags: []
+    - echo "Projeto validado com sucesso!"
+  artifacts:
+    when: always
+    expire_in: 1 week
+
+generate_dummy_allure:
+  stage: report
+  script:
+    - echo "Gerando Allure Report fictício (pois Appium não roda no GitLab)..."
+    - mkdir -p allure-results
+    - |
+      cat <<EOF > allure-results/pipeline-validation.xml
+      <testcase name="Pipeline Validation" classname="ci">
+        <system-out>Pipeline executado com sucesso — testes mobile rodam apenas localmente.</system-out>
+      </testcase>
+      EOF
+    - echo "Arquivo allure-results gerado!"
+  artifacts:
+    name: "allure-results"
+    paths:
+      - allure-results
+    expire_in: 1 week
