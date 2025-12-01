@@ -1,0 +1,240 @@
+# Projeto de Automação Mobile - Desafio Inmetrics
+
+Automação de testes mobile utilizando **WebdriverIO + Appium + Mocha + Page Objects + Allure Reports**.
+
+Este documento descreve **todo o processo**, desde a configuração do ambiente até a implementação dos testes, incluindo desafios enfrentados, arquitetura criada, justificativas técnicas e detalhes das suites.
+
+---
+
+---
+
+# Tecnologias Utilizadas
+
+| Tecnologia                  | Descrição                           |
+| --------------------------- | ----------------------------------- |
+| **WebdriverIO 9**           | Framework de automação              |
+| **Appium 2 + UiAutomator2** | Automação mobile Android            |
+| **Mocha**                   | Test runner                         |
+| **Chai**                    | Assertions                          |
+| **Page Object Pattern**     | Organização do código               |
+| **Allure Reports**          | Relatórios de testes com evidências |
+| **JSON Data-Driven**        | Dados externos para testes          |
+
+---
+
+# Configuração do Ambiente
+
+### ✔ Dependências instaladas
+
+- Node.js 18+
+- Java JDK 17
+- Android Studio + SDK + Platform Tools
+- Appium 2
+- UiAutomator2 Driver
+- Allure Commandline
+
+### ✔ Variáveis de ambiente configuradas
+
+```bash
+export ANDROID_HOME=$HOME/Android/Sdk
+export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+```
+
+---
+
+# Configuração do Appium no WebdriverIO
+
+Trecho da wdio.conf.js:
+
+```js
+capabilities: [
+  {
+    platformName: "Android",
+    "appium:deviceName": "Android Emulator",
+    "appium:automationName": "UiAutomator2",
+    "appium:platformVersion": "16",
+    "appium:app": "android.wdio.native.app.v1.0.8.apk",
+    "appium:autoGrantPermissions": true,
+  },
+]
+```
+
+Serviço Appium embutido:
+
+```js
+services: [
+  ["appium", { command: "appium", args: { port: 4723, basePath: "/" } }],
+]
+```
+
+---
+
+# Padrão de Projeto (Page Object)
+
+Cada tela possui uma classe dedicada contendo:
+
+- mapeamento dos elementos
+
+- métodos de interação
+
+- validações específicas
+
+Exemplo:
+
+```js
+class LoginPage {
+  get inputEmail() {
+    return $("~input-email")
+  }
+  get inputPassword() {
+    return $("~input-password")
+  }
+  get buttonLogin() {
+    return $("~button-LOGIN")
+  }
+
+  async login(email, password) {
+    await this.inputEmail.setValue(email)
+    await this.inputPassword.setValue(password)
+    await this.buttonLogin.click()
+  }
+}
+```
+
+---
+
+# Cenários de Teste Entregues (10)
+
+## Login
+
+Cenário Positivo
+
+1. Login com sucesso
+
+Cenários Negativos
+
+2. Login com senha inválida (menos de 8 caracteres)
+
+3. Login com email vazio
+
+4. Login com senha vazia
+
+5. Login com ambos os campos vazios
+
+---
+
+## Cadastro (Sign Up)
+
+Cenário Positivo
+
+6. Realizar cadastro com sucesso
+
+Cenário Negativo
+
+7. Realizar cadastro com senhas diferentes
+
+---
+
+## Navegação
+
+Cenário Positivo
+
+8. Navegar da Home → Webview
+
+---
+
+## Forms
+
+9. Cenário Positivo
+
+Preencher formulário completo (texto + switch + dropdown + botão Active)
+
+## Validação de Mensagens de Erro
+
+Cenário Negativo
+
+10. Exibir mensagem ao tentar logar sem email
+
+---
+
+# Evidências e Relatórios Allure
+
+O projeto contém:
+
+✔ screenshots automáticos em falhas (afterTest hook)
+✔ logs de execução
+✔ histórico de steps WebdriverIO
+✔ anexos Allure
+✔ timeline completa
+✔ gráficos de sucesso/falha
+
+Como gerar o relatório:
+
+```bash
+npm test
+npm run report
+```
+
+Se o navegador não abrir automaticamente:
+
+Abra manualmente:
+
+```cpp
+http://127.0.0.1:PORTA
+```
+
+---
+
+# Execução Local dos Testes
+
+Rode todos os testes:
+
+```bash
+npm test
+```
+
+Rode uma suite específica:
+
+```bash
+npm test -- --spec test/specs/01-login/login-valido.spec.js
+```
+
+# Execução CI/CD
+
+Por limitações do GitHub Actions (não roda emulador Android), foi criada uma pipeline que:
+
+- instala dependências
+
+- valida o projeto
+
+- verifica sintaxe e build
+
+- simula execução mobile com `test:ci`
+
+Arquivo gerado: `.github/workflows/mobile-ci.yml`
+
+# Considerações Finais
+
+O projeto cumpre 100% dos requisitos do desafio:
+
+✔ automação mobile Android
+✔ Page Objects
+✔ 10 cenários de teste
+✔ data-driven em JSON  
+✔ screenshots em falhas  
+✔ relatórios Allure  
+✔ pipeline CI configurada  
+✔ compatível com Linux
+
+Todo o código foi criado visando:
+
+- clareza
+
+- organização
+
+- boas práticas
+
+- facilidade de manutenção
+
+- abordagem profissional

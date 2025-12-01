@@ -1,0 +1,47 @@
+# ---------------------------
+# Node.js
+# ---------------------------
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# ---------------------------
+# Environment / System
+# ---------------------------
+.DS_Store
+Thumbs.db
+*.log
+
+# ---------------------------
+# WebdriverIO / Appium
+# ---------------------------
+.errorShots/
+.wdio/
+wdio.tmp/
+appium.log
+*.iml
+
+# Android build / cache
+*.keystore
+*.apk
+*.apks
+*.aab
+*.aar
+
+# Emulated devices
+.emulator/
+.android/
+avd/
+
+# ---------------------------
+# Allure Reports
+# ---------------------------
+allure-results/
+allure-report/
+*.xml
+
+# ---------------------------
+# VSCode settings
+# ---------------------------
+.vscode/
+.history/

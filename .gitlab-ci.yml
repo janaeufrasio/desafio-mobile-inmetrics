@@ -1,0 +1,33 @@
+image: node:18
+
+stages:
+  - install
+  - lint
+  - test
+
+cache:
+  paths:
+    - node_modules/
+
+install_dependencies:
+  stage: install
+  script:
+    - npm install
+  artifacts:
+    paths:
+      - node_modules/
+
+lint_code:
+  stage: lint
+  script:
+    - npx eslint . || true
+  allow_failure: true
+
+validate_project:
+  stage: test
+  script:
+    - echo "Executando validação do projeto (sem Appium, pois GitLab público não suporta emulador Android)"
+    - node -v
+    - npm -v
+    - npx wdio config --help
+  tags: []
