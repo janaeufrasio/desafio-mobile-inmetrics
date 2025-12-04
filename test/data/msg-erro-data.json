@@ -1,0 +1,14 @@
+[
+  {
+    "description": "email vazio",
+    "email": "",
+    "password": "admin123",
+    "expected": "emailError"
+  },
+  {
+    "description": "senha vazia",
+    "email": "teste@teste.com",
+    "password": "",
+    "expected": "passwordError"
+  }
+]

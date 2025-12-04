@@ -1,13 +1,26 @@
 const SignupPage = require("../../pageobjects/cadastro.page")
+const testData = require("../../data/cadastro-invalido-data.json")
 
-describe("Cadastro - Cenário Negativo", () => {
+describe("Cadastro – Cenários Negativos (Data-Driven)", () => {
   beforeEach(async () => {
     await SignupPage.openSignupForm()
   })
 
-  it("Realizar cadastro com senhas diferentes", async () => {
-    await SignupPage.signup("teste@teste.com", "senha123", "outrasenha")
+  testData.forEach((data) => {
+    it(`Realizar cadastro com ${data.description}`, async () => {
+      await SignupPage.signup(data.email, data.password, data.repeatPassword)
 
-    await expect(SignupPage.passwordMismatchError).toBeDisplayed()
+      if (data.expectError === "passwordMismatch") {
+        await expect(SignupPage.passwordMismatchError).toBeDisplayed()
+      }
+
+      if (data.expectError === "passwordShort") {
+        await expect(SignupPage.passwordShortError).toBeDisplayed()
+      }
+
+      if (data.expectError === "emailInvalid") {
+        await expect(SignupPage.emailInvalidError).toBeDisplayed()
+      }
+    })
   })
 })

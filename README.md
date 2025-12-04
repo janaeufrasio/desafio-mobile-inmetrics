@@ -59,20 +59,92 @@ npm install
 Para rodar todos os testes:
 
 ```bash
+npm test
+```
+
+---
+
+# Ajustes Necessários para o WebdriverIO V9 - Execução sem falhas
+
+A versão WebdriverIO 9 possui uma mudança que impede inicializar o runner diretamente usando:
+
+```bash
 npx wdio run wdio.conf.js
 ```
 
----
+Esse comando fazia com que o `browser` não estivesse totalmente carregado no momento de carregar as specs.
 
-## Para rodar uma suíte específica
+### Solução implementada: criação do arquivo `wdio-run.js`
 
-```bash
-npx wdio run wdio.conf.js --spec test/specs/01-login/login-valido.spec.js
+Para resolver isso, adicionamos um pequeno script que inicializa corretamente o WDIO:
+
+**wdio-run.js**
+
+```js
+const { run } = require("@wdio/cli")
+
+async function main() {
+  await run({
+    configPath: "./wdio.conf.js",
+  })
+}
+
+main()
+```
+
+E no package.json:
+
+```json
+"scripts": {
+  "test": "node wdio-run.js"
+}
 ```
 
 ---
 
-## Cenários Implementados
+# Resultado:
+
+- Não é mais necessário iniciar manualmente o Appium Server
+
+- O runner funciona sem erros
+
+- Execução mais estável e compatível com WDIO 9
+
+- Fluxo totalmente automatizado
+
+---
+
+# Data-Driven Testing (Login e Cadastro)
+
+Para atender aos requisitos técnicos do desafio, foi adicionada ao projeto uma camada de Data-Driven Testing, permitindo a execução dos testes com múltiplos conjuntos de dados, sem repetir código.
+
+Esses arquivos JSON alimentam automaticamente os testes de:
+
+- **Login inválido**
+- **Cadastro inválido**
+
+Os testes percorrem os cenários definidos nos arquivos JSON, garantindo melhor organização, manutenção e escalabilidade.
+
+Exemplo de uso na spec:
+
+```js
+const testData = require("../../data/login-invalid-data.json")
+
+testData.forEach((data) => {
+  it(`Realizar login com ${data.description}`, async () => {
+    await LoginPage.login(data.email, data.password)
+    if (data.expected === "emailError") {
+      await expect(LoginPage.emailError).toBeDisplayed()
+    }
+  })
+})
+```
+
+Essa abordagem reduz duplicação e melhora a legibilidade das specs.
+
+---
+
+# Cenários Implementados
 
 ### **1. Login**
 
@@ -161,8 +233,8 @@ Allure fornece:
 
 O projeto está configurado para rodar em Linux com:
 
-✔ Emulador Android  
-✔ Android SDK configurado  
+✔ Emulador Android
+✔ Android SDK configurado
 ✔ Variáveis de ambiente:
 
 ```ini
@@ -176,8 +248,8 @@ PATH=$PATH:$ANDROID_HOME/platform-tools
 
 A minha máquina pessoal é linux, logo a execução real em iOS não é possível, porém:
 
-✔ A configuração iOS está pronta no wdio.conf.js  
-✔ Documentada conforme exigido no desafio  
+✔ A configuração iOS está pronta no wdio.conf.js
+✔ Documentada conforme exigido no desafio
 ✔ Basta disponibilizar:
 
 - Xcode
@@ -281,8 +353,8 @@ Projeto completo, organizado e estruturado:
 ✔ Mensagens de erro  
 ✔ Data-driven (JSON suportado)
 ✔ Screenshots automáticos  
-✔ Allure Report completo  
-✔ Pipeline CI/CD  
+✔ Allure Report completo
+✔ Pipeline CI/CD
 ✔ Execução Android
 ✔ Execução iOS configurada e documentada
 

@@ -1,0 +1,26 @@
+[
+  {
+    "description": "senha inválida (menos de 8 caracteres)",
+    "email": "teste@teste.com.br",
+    "password": "123",
+    "expectError": "passwordError"
+  },
+  {
+    "description": "email vazio",
+    "email": "",
+    "password": "admin123",
+    "expectError": "emailError"
+  },
+  {
+    "description": "senha vazia",
+    "email": "teste@teste.com",
+    "password": "",
+    "expectError": "passwordError"
+  },
+  {
+    "description": "ambos os campos vazios",
+    "email": "",
+    "password": "",
+    "expectError": "both"
+  }
+]

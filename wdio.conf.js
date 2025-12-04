@@ -2,6 +2,11 @@ const { join } = require("path")
 const fs = require("fs")
 
 exports.config = {
+  //
+  //
+  //
+  workers: 1,
+
   runner: "local",
 
   specs: ["./test/specs/**/*.spec.js"],
@@ -9,8 +14,8 @@ exports.config = {
   maxInstances: 1,
 
   capabilities: [
-    // ANDROID
     {
+      //ANDROID
       platformName: "Android",
       "appium:deviceName": "Android Emulator",
       "appium:platformVersion": "16",
@@ -19,6 +24,7 @@ exports.config = {
       "appium:autoGrantPermissions": true,
       "appium:newCommandTimeout": 3600,
       "appium:connectHardwareKeyboard": true,
+      "appium:maxInstances": 1,
     },
 
     // iOS - configuração para rodar em macOs

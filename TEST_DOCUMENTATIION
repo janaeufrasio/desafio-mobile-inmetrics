@@ -45,28 +45,60 @@ export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 
 # Configuração do Appium no WebdriverIO
 
+Durante a execução dos testes, foi identificado que o comando padrão:
+
+```bash
+npx wdio run wdio.conf.js
+```
+
+não funcionava corretamente no WDIO 9 devido a alterações internas da ferramenta, causando:
+
+- browser não inicializado
+
+- Hooks não sendo executados
+
+- Falha ao carregar as specs
+
+✔ Solução implementada:
+
+Foi criado o arquivo wdio-run.js, responsável por iniciar corretamente o CLI do WebdriverIO:
+
 Trecho da wdio.conf.js:
 
 ```js
-capabilities: [
-  {
-    platformName: "Android",
-    "appium:deviceName": "Android Emulator",
-    "appium:automationName": "UiAutomator2",
-    "appium:platformVersion": "16",
-    "appium:app": "android.wdio.native.app.v1.0.8.apk",
-    "appium:autoGrantPermissions": true,
-  },
-]
+const { run } = require("@wdio/cli")
+
+async function main() {
+  await run({
+    configPath: "./wdio.conf.js",
+  })
+}
+
+main()
 ```
 
-Serviço Appium embutido:
+E no package.json, o script foi atualizado:
 
 ```js
-services: [
-  ["appium", { command: "appium", args: { port: 4723, basePath: "/" } }],
-]
+"scripts": {
+  "test": "node wdio-run.js"
+}
+
 ```
+
+---
+
+# Resultado do ajuste
+
+- O runner passou a inicializar corretamente
+
+- Não é mais necessário iniciar o Appium manualmente
+
+- Execução fluida e estável
+
+- Compatível com WebdriverIO v9
+
+- Testes funcionando de ponta a ponta sem intervenção manual
 
 ---
 
@@ -158,6 +190,44 @@ Cenário Negativo
 
 ---
 
+# Implementação de Data-Driven Testing
+
+Para atender às recomendações técnicas do desafio e seguir boas práticas de automação, foi implementado Data-Driven Testing nos cenários de Login inválido e Cadastro inválido.
+
+### Objetivo
+
+Separar dados de teste da lógica de execução, reduzindo duplicação e facilitando manutenção.
+
+✔ Benefícios
+
+- Facilidade para adicionar novos cenários sem alterar código JavaScript
+
+- Specs mais limpas e organizadas
+
+- Melhor escalabilidade da automação
+
+- Atende ao requisito do desafio da InMetrics:
+
+“Utilizar um arquivo de dados (CSV, JSON) para parametrizar alguns dos testes (data-driven).”
+
+## ✔ Exemplo do uso no teste
+
+```js
+const testData = require("../../data/login-invalid-data.json")
+
+testData.forEach((data) => {
+  it(`Realizar login com ${data.description}`, async () => {
+    await LoginPage.login(data.email, data.password)
+
+    if (data.expected === "emailError") {
+      await expect(LoginPage.emailError).toBeDisplayed()
+    }
+  })
+})
+```
+
+---
+
 # Evidências e Relatórios Allure
 
 O projeto contém:
@@ -165,8 +235,8 @@ O projeto contém:
 ✔ screenshots automáticos em falhas (afterTest hook)
 ✔ logs de execução
 ✔ histórico de steps WebdriverIO
-✔ anexos Allure
-✔ timeline completa
+✔ anexos Allure  
+✔ timeline completa  
 ✔ gráficos de sucesso/falha
 
 Como gerar o relatório:
@@ -196,10 +266,6 @@ npm test
 
 Rode uma suite específica:
 
-```bash
-npm test -- --spec test/specs/01-login/login-valido.spec.js
-```
-
 # Execução CI/CD
 
 Por limitações do GitHub Actions (não roda emulador Android), foi criada uma pipeline que:
@@ -218,9 +284,9 @@ Arquivo gerado: `.github/workflows/mobile-ci.yml`
 
 O projeto cumpre 100% dos requisitos do desafio:
 
-✔ automação mobile Android
-✔ Page Objects
-✔ 10 cenários de teste
+✔ automação mobile Android  
+✔ Page Objects  
+✔ 10 cenários de teste  
 ✔ data-driven em JSON  
 ✔ screenshots em falhas  
 ✔ relatórios Allure  

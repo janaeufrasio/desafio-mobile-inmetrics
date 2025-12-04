@@ -1,0 +1,23 @@
+[
+  {
+    "description": "senhas diferentes",
+    "email": "teste1@teste.com",
+    "password": "senha123",
+    "repeatPassword": "senha321",
+    "expectError": "passwordMismatch"
+  },
+  {
+    "description": "senha menor que 8 caracteres",
+    "email": "teste2@teste.com",
+    "password": "123",
+    "repeatPassword": "123",
+    "expectError": "passwordShort"
+  },
+  {
+    "description": "email inválido",
+    "email": "email_invalido.com",
+    "password": "senha123",
+    "repeatPassword": "senha123",
+    "expectError": "emailInvalid"
+  }
+]

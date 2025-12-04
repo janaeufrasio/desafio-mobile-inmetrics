@@ -17,7 +17,7 @@ class SignupPage {
     return $("~input-repeat-password")
   }
 
-  // botão SIGN UP
+  // botao SIGN UP
   get buttonSubmitSignup() {
     return $('//android.widget.TextView[@text="SIGN UP"]')
   }
@@ -26,12 +26,6 @@ class SignupPage {
   get modalSuccess() {
     return $(
       '//android.widget.LinearLayout[@resource-id="android:id/parentPanel"]'
-    )
-  }
-
-  get passwordMismatchError() {
-    return $(
-      '//android.widget.TextView[@text="Please enter the same password"]'
     )
   }
 
@@ -47,9 +41,31 @@ class SignupPage {
     return $('//android.widget.Button[@resource-id="android:id/button1"]')
   }
 
+  // senhas diferentes
+  get passwordMismatchError() {
+    return $(
+      '//android.widget.TextView[@text="Please enter the same password"]'
+    )
+  }
+
+  // senha curta (<8 chars)
+  get passwordShortError() {
+    return $(
+      '//android.widget.TextView[@text="Please enter at least 8 characters"]'
+    )
+  }
+
+  // email inválido
+  get emailInvalidError() {
+    return $(
+      '//android.widget.TextView[@text="Please enter a valid email address"]'
+    )
+  }
+
+  // ações
   async openSignupForm() {
-    await $("~Login").click() // entra na tela de login
-    await this.buttonSignupTab.click() // muda para aba signup
+    await $("~Login").click()
+    await this.buttonSignupTab.click()
   }
 
   async signup(email, password, repeatPassword) {
@@ -68,7 +84,7 @@ class SignupPage {
   }
 
   async confirmSuccess() {
-    await this.buttonOkAlert.waitForDisplayed({ timeout: 15000 })
+    await this.buttonOkAlert.waitForDisplayed({ timeout: 10000 })
     await this.buttonOkAlert.click()
   }
 }

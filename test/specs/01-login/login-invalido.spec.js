@@ -1,29 +1,27 @@
 const LoginPage = require("../../pageobjects/login.page")
+const testData = require("../../data/login-invalido-data.json")
 
-describe("Login - Cenários Negativos", () => {
+describe("Login – Cenários Negativos (Data-Driven)", () => {
   beforeEach(async () => {
     await LoginPage.openLogin()
   })
 
-  it("Realizar login com senha inválida", async () => {
-    await LoginPage.login("teste@teste.com.br", "123")
-    await expect(LoginPage.passwordError).toBeDisplayed()
-  })
+  testData.forEach((data) => {
+    it(`Realizar login com ${data.description}`, async () => {
+      await LoginPage.login(data.email, data.password)
 
-  it("Realizar login com email vazio", async () => {
-    await LoginPage.login("", "admin123")
-    await expect(LoginPage.emailError).toBeDisplayed()
-  })
+      if (data.expectError === "emailError") {
+        await expect(LoginPage.emailError).toBeDisplayed()
+      }
 
-  it("Realizar login com senha vazia", async () => {
-    await LoginPage.login("teste@teste.com", "")
-    await expect(LoginPage.passwordError).toBeDisplayed()
-  })
+      if (data.expectError === "passwordError") {
+        await expect(LoginPage.passwordError).toBeDisplayed()
+      }
 
-  it("Realizar login com ambos os campos vazios", async () => {
-    await LoginPage.login("", "")
-
-    await expect(LoginPage.emailError).toBeDisplayed()
-    await expect(LoginPage.passwordError).toBeDisplayed()
+      if (data.expectError === "both") {
+        await expect(LoginPage.emailError).toBeDisplayed()
+        await expect(LoginPage.passwordError).toBeDisplayed()
+      }
+    })
   })
 })

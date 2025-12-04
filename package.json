@@ -4,8 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "wdio": "wdio run ./wdio.conf.js",
-    "test": "npx wdio run wdio.conf.js",
+    "test": "node wdio-run.js",
     "test:ci": "echo 'Pipeline executado com sucesso — testes mobile são executados apenas localmente.'",
     "report": "allure serve allure-results"
   },
